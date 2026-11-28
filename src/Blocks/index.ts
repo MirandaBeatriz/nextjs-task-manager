@@ -1,1 +1,2 @@
-export { TabsFilter } from "./TabsFilter";
+export { TaskFilter } from "./TaskFilter";
+export { TaskForm } from "./TaskForm";

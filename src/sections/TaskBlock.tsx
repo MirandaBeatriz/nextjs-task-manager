@@ -1,26 +1,35 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { TabsFilter } from "../Blocks";
-import { TaksItem, Title } from "../components";
+import { useEffect, useMemo, useState } from "react";
+import { TaskForm, TaskFilter } from "../blocks";
+import { TaskItem, Text, Title } from "../components";
 
 type TaskBlockProps = {};
 
-const tasks = [
-  { id: 1, titulo: "Tarefa 1", check: false },
-  { id: 2, titulo: "Tarefa 2", check: false },
-  { id: 3, titulo: "Tarefa 3", check: false },
-  { id: 4, titulo: "Tarefa 4", check: false },
-];
-
 export function TaskBlock(props: TaskBlockProps) {
   const {} = props;
-  const [tasksList, setTasksList] =
-    useState<{ id: number; titulo: string; check: boolean }[]>(tasks);
-  const [filter, setFilter] = useState<"all" | "pending" | "completed">("all");
+  const [tasksList, setTasksList] = useState<
+    { id: number; titulo: string; check: boolean }[]
+  >([]);
 
-  function onRemove() {}
-  function onAdd() {}
+  const [filter, setFilter] = useState<"all" | "pending" | "completed">("all");
+  const [isLoading, setIsLoading] = useState(true);
+
+  function onRemove(id: number) {
+    setTasksList((prev) => prev.filter((t) => t.id !== id));
+  }
+
+  function onAdd(novaTarefa: string) {
+    if (novaTarefa.length > 0) {
+      const newTask = {
+        id: tasksList.length + 1,
+        titulo: novaTarefa,
+        check: false,
+      };
+      setTasksList((prev) => [...prev, newTask]);
+    }
+  }
+
   function onCheck(id: number, checked: boolean) {
     setTasksList((currentTasks) =>
       currentTasks.map((t) => {
@@ -30,6 +39,26 @@ export function TaskBlock(props: TaskBlockProps) {
         return t;
       }),
     );
+  }
+
+  async function carregarTarefas() {
+    setIsLoading(true);
+    try {
+      const response = await fetch(
+        "https://jsonplaceholder.typicode.com/todos?_limit=5",
+      );
+      const data = await response.json();
+      const tasks = data.map((t: any) => ({
+        id: t.id,
+        titulo: t.title,
+        check: t.completed,
+      }));
+      setTasksList(tasks);
+    } catch (error) {
+      console.error("Erro ao carregar tarefas:", error);
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   const filteredTasks = useMemo(() => {
@@ -44,51 +73,70 @@ export function TaskBlock(props: TaskBlockProps) {
 
   const checkedTasks = tasksList.filter((task) => task.check).length;
 
+  useEffect(() => {
+    carregarTarefas();
+  }, []);
+
   return (
-    <div className="bg-white dark:bg-zinc-800 p-4 rounded-lg shadow-md">
+    <div className=" bg-zinc-800 p-4 rounded-lg shadow-md w-full">
       <div className="flex justify-between items-center">
         <div className="mb-4 flex flex-col gap-0.5">
-          <Title size="md" tag="h2" className="mb-2">
+          <Title size="lg" tag="h2">
             Lista de tarefas
           </Title>
-          <p className="text-zinc-700 dark:text-zinc-300">
+          <Text size="sm" className="text-zinc-300 ">
             Organize seu dia de forma simples
-          </p>
+          </Text>
         </div>
-        <TabsFilter onChange={setFilter} />
-        <div></div>
+        <TaskFilter onChange={setFilter} />
       </div>
-      <div>// input add task</div>
-      <div>
-        {filteredTasks.length === 0 && (
-          <p className="text-zinc-700 dark:text-zinc-300">
-            Nenhuma tarefa encontrada
-          </p>
-        )}
-      </div>
-      <div className="flex flex-col gap-2 mb-4">
-        {filteredTasks.map((task) => {
-          return (
-            <TaksItem
-              titulo={task.titulo}
-              checked={task.check}
-              key={task.id}
-              onChange={(value) => {
-                onCheck(task.id, value);
-              }}
-            />
-          );
-        })}
-      </div>
-      <div className="flex justify-between items-center gap-1.5 w-fit">
-        <span>{tasksList.length} tarefas no total</span>
-        <span className="bg-gray-400 rounded-full w-1 h-1" />
-        <span>
-          {checkedTasks} tarefa
-          {checkedTasks !== 1 ? "s" : ""} concluída
-          {checkedTasks !== 1 ? "s" : ""}
-        </span>
-      </div>
+
+      <TaskForm onAdd={(t) => onAdd(t)} />
+
+      {!isLoading && (
+        <>
+          <div>
+            {filteredTasks.length === 0 && (
+              <p className="text-zinc-700 dark:text-zinc-300">
+                Nenhuma tarefa encontrada
+              </p>
+            )}
+          </div>
+          <div className="flex flex-col gap-2 mb-4">
+            {filteredTasks.map((task) => {
+              return (
+                <TaskItem
+                  task={task}
+                  key={task.id}
+                  onChange={(value) => {
+                    onCheck(task.id, value);
+                  }}
+                  deleteTask={(id) => {
+                    onRemove(id);
+                  }}
+                  checked={task.check}
+                />
+              );
+            })}
+          </div>
+
+          <div className="flex justify-between items-center gap-1.5 w-fit text-zinc-300 ">
+            <Text size="xs">{tasksList.length} tarefas no total</Text>
+            <Text size="xs" className="bg-zinc-300  rounded-full w-1 h-1" />
+            <Text size="xs">
+              {checkedTasks} tarefa
+              {checkedTasks !== 1 ? "s" : ""} concluída
+              {checkedTasks !== 1 ? "s" : ""}
+            </Text>
+          </div>
+        </>
+      )}
+
+      {isLoading && (
+        <div className="flex justify-center items-center h-32">
+          <Text className="text-zinc-300">Carregando...</Text>
+        </div>
+      )}
     </div>
   );
 }

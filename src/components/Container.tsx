@@ -1,19 +1,30 @@
+import { tv } from "tailwind-variants";
+
 type ContainerProps = {
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "full";
 } & React.HTMLAttributes<HTMLDivElement>;
 
-export function Container(props: ContainerProps) {
-  const { size = "md", className, children, ...rest } = props;
+const style = tv({
+  base: "mx-auto w-[calc(100%-3rem)]",
+  variants: {
+    size: {
+      full: "max-w-full",
+      lg: "max-w-[1280px]",
+      md: "max-w-[1032px]",
+      sm: "max-w-[720px]",
+    },
+  },
+  defaultVariants: {
+    size: "full",
+  },
+});
 
-  const sizeClass =
-    size === "sm"
-      ? "max-w-screen-sm"
-      : size === "md"
-        ? "max-w-screen-md"
-        : "max-w-screen-lg";
+export function Container(props: ContainerProps) {
+  const { size = "md", className = "", children, ...rest } = props;
+  const sizeClass = style({ size, className });
 
   return (
-    <div className={`relative ${sizeClass} ${className}`} {...rest}>
+    <div className={sizeClass} {...rest}>
       {children}
     </div>
   );

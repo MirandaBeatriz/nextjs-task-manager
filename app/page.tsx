@@ -1,17 +1,20 @@
 import { TaskBlock } from "@/src/sections";
-import { Container, Title } from "@/src/components";
+import { Container, Text, Title } from "@/src/components";
 
 export default function Home() {
   return (
     <main className="flex flex-col items-center justify-center min-h-screen">
-      <Container>
-        <Title size="lg" tag="h1" className="mb-4">
+      <Container
+        size="md"
+        className="flex flex-col items-center justify-center"
+      >
+        <Title size="xl" tag="h1" className="text-center mb-2">
           Bem-vindo ao Next Task Manager
         </Title>
-        <p className="text-lg text-zinc-700 dark:text-zinc-300 mb-8">
+        <Text size="lg" className="text-zinc-300 mb-8 text-center max-w-2xl">
           Gerencie suas tarefas de forma simples e eficiente com o Next Task
           Manager.
-        </p>
+        </Text>
         {/* Bloco de tarefas */}
         <TaskBlock />
       </Container>
