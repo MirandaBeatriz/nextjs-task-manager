@@ -1,5 +1,5 @@
-import { TaskBlock } from "@/src/sections";
-import { Container, Text, Title } from "@/src/components";
+import { TaskBlock } from "@/src/components/sections";
+import { Container, Text, Title } from "@/src/components/ui";
 
 export default function Home() {
   return (

@@ -1,9 +1,10 @@
 import { FiTrash2 } from "react-icons/fi";
 import { Checkbox } from "./Checkbox";
+import { Task } from "@/src/types/task";
 
 type TaskItemProps = {
   onChange: (value: boolean) => void;
-  task: { id: number; titulo: string; check: boolean };
+  task: Task;
   checked: boolean;
   deleteTask: (id: number) => void;
 };
@@ -20,7 +21,7 @@ export function TaskItem(props: TaskItemProps) {
             onChange(value);
           }}
         />
-        <span>{task.titulo}</span>
+        <span>{task.title}</span>
       </div>
       <div className="flex items-center gap-2">
         <button onClick={() => deleteTask(task.id)} className="cursor-pointer">

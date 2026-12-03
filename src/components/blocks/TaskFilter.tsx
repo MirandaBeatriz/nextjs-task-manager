@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { tv } from "tailwind-variants";
-import { Button } from "../components";
+import { Button } from "@/src/components/ui";
 
 const style = tv({
   base: "px-2 py-1 ",

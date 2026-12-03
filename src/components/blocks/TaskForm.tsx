@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FiPlus } from "react-icons/fi";
-import { Button } from "../components";
+import { Button } from "@/src/components/ui";
 
 interface TaskFormProps {
   onAdd: (t: string) => void;
@@ -22,6 +22,7 @@ export function TaskForm(props: TaskFormProps) {
         />
       </div>
       <Button
+        disabled={novaTarefa.trim() === ""}
         onClick={() => {
           onAdd(novaTarefa);
           if (novaTarefa.trim() !== "") {
